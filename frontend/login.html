@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="#16866a" name="theme-color"/>
+  <title>
+   Welcome back | Shared Expense Tracker
+  </title>
+  <link href="assets/logo.svg" rel="icon" type="image/svg+xml"/>
+  <link href="css/style.css" rel="stylesheet"/>
+  <link href="css/responsive.css" rel="stylesheet"/>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/common.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/auth.js"></script>
+ </head>
+ <body data-page="login">
+  <a class="skip" href="#main">
+   Skip to content
+  </a>
+  <div class="auth-page">
+   <header class="auth-header">
+    <a class="brand" href="index.html">
+     <img alt="" src="assets/logo.svg"/>
+     Shared Expense Tracker
+    </a>
+   </header>
+   <main class="auth-layout" id="main">
+    <aside class="auth-aside">
+     <span class="eyebrow">
+      Track costs together
+     </span>
+     <h1>
+      Share the cost.
+      <br/>
+      Keep it fair.
+     </h1>
+     <p>
+      Create a group, invite friends with a code, record expenses and see each member’s balance.
+     </p>
+     <div class="auth-preview"><div class="row"><span class="small muted">One currency</span><strong>KZT</strong></div><div class="row"><span>Split method</span><strong>Equal shares</strong></div><div class="row"><span>Balance</span><strong>Paid − share</strong></div></div>
+    </aside>
+    <section aria-labelledby="auth-title" class="auth-content">
+     <header>
+      <h1 id="auth-title">
+       Welcome back
+      </h1>
+      <p>
+       Sign in to see your groups and expenses.
+      </p>
+     </header>
+     <form class="form" data-action="login" data-feedback="auth-error" id="auth-form" method="post">
+      <div class="field">
+       <label for="email">
+        Email address
+       </label>
+       <input autocomplete="email" id="email" name="email" maxlength="254" placeholder="you@example.com" required="" type="email"/>
+      </div>
+      <div class="field">
+       <label for="password">
+        Password
+       </label>
+       <div class="password-wrap">
+        <input autocomplete="current-password" id="password" name="password" maxlength="128" placeholder="Enter your password" required="" type="password"/>
+        <button aria-label="Show password" aria-pressed="false" class="icon-btn" data-password="password" type="button">
+         <svg aria-hidden="true" class="icon">
+          <use href="assets/icons.svg#eye">
+          </use>
+         </svg>
+        </button>
+       </div>
+      </div>
+      <p class="field-error" id="auth-error" role="alert">
+      </p>
+      <button class="btn primary full" type="submit">
+       Sign in
+       <svg aria-hidden="true" class="icon">
+        <use href="assets/icons.svg#arrow-right">
+        </use>
+       </svg>
+      </button>
+     </form>
+     <p class="auth-switch">
+      Don’t have an account?
+      <a href="register.html">
+       Create one
+      </a>
+     </p>
+    </section>
+   </main>
+  </div>
+  <footer class="footer">
+   Shared Expense Tracker
+  </footer>
+  <div aria-live="polite" class="toast" hidden="" id="toast" role="status">
+  </div>
+ </body>
+</html>

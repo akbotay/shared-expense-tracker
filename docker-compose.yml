@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16
+    container_name: expense_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: expense123
+      POSTGRES_DB: expenses
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d expenses"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    container_name: expense_backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:expense123@db:5432/expenses
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:expense123@db:5432/expenses_test
+      JWT_SECRET: change_this_to_a_long_random_secret
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: expense_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:

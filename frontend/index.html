@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="#16866a" name="theme-color"/>
+  <title>My groups | Shared Expense Tracker</title>
+  <link href="assets/logo.svg" rel="icon" type="image/svg+xml"/>
+  <link href="css/style.css" rel="stylesheet"/>
+  <link href="css/responsive.css" rel="stylesheet"/>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/common.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/dashboard.js"></script>
+ </head>
+ <body data-page="dashboard">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+   <nav aria-label="Main navigation" class="nav">
+    <a class="brand" href="index.html"><img alt="" src="assets/logo.svg"/>Shared Expense Tracker</a>
+    <div class="nav-right">
+     <a class="nav-link" href="index.html">My groups</a>
+     <span aria-hidden="true" class="avatar" data-user-initial></span>
+     <span class="user-name small" data-user-name></span>
+     <a class="btn ghost" href="login.html" id="logout">
+      <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#logout"></use></svg>
+      <span>Log out</span>
+     </a>
+    </div>
+   </nav>
+  </header>
+  <main class="container" id="main">
+   <header class="heading">
+    <div>
+     <span class="eyebrow">Overview</span>
+     <h1>My groups</h1>
+     <p>Manage your shared expenses in one place.</p>
+    </div>
+    <div class="actions">
+     <button class="btn secondary" data-open="join-dialog" type="button"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#users"></use></svg>Join group</button>
+     <button class="btn primary" data-open="create-dialog" type="button"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#plus"></use></svg>Create group</button>
+    </div>
+   </header>
+   <section aria-label="Your groups overview" class="stats">
+    <article class="stat">
+     <div class="row"><span class="stat-label">Total expenses</span><span class="stat-icon"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#receipt"></use></svg></span></div>
+     <strong class="stat-value" id="total-expenses">–</strong><small>Across your groups</small>
+    </article>
+    <article class="stat">
+     <div class="row"><span class="stat-label">You are owed</span><span class="stat-icon"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-down-left"></use></svg></span></div>
+     <strong class="stat-value positive" id="owed">–</strong><small>Positive group balances</small>
+    </article>
+    <article class="stat">
+     <div class="row"><span class="stat-label">You owe</span><span class="stat-icon"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-up-right"></use></svg></span></div>
+     <strong class="stat-value negative" id="owe">–</strong><small>Negative group balances</small>
+    </article>
+   </section>
+   <section aria-labelledby="groups-title">
+    <div class="section-title">
+     <h2 id="groups-title">Your groups <span class="muted small" id="group-count"></span></h2>
+     <div class="search">
+      <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#search"></use></svg>
+      <label class="sr-only" for="group-search">Search groups</label>
+      <input id="group-search" placeholder="Search groups" type="search"/>
+     </div>
+    </div>
+      <div aria-live="polite" id="group-state">
+       <p class="loading" data-state="loading" hidden><span aria-hidden="true" class="spinner"></span>Loading…</p>
+       <div class="empty" data-state="empty" hidden><h3 data-message>No groups yet. Create a group or join one with an invite code.</h3></div>
+       <div class="notice error" data-state="error" hidden><span data-message>Could not load data. Please try again.</span> <button class="btn secondary small" data-retry type="button">Try again</button></div>
+       <p class="notice" data-state="success" hidden data-message>Changes saved successfully.</p>
+       <p class="empty" data-search-empty hidden>No matching results.</p>
+      </div>
+    <div class="group-grid" id="group-list"></div>
+   </section>
+  </main>
+  <dialog aria-labelledby="create-dialog-title" id="create-dialog">
+   <div class="dialog-body">
+    <div class="dialog-head">
+     <div><h2 id="create-dialog-title">Create a group</h2><p>You become the group manager and get an invite code to share.</p></div>
+     <button aria-label="Close dialog" class="icon-btn close-btn" data-close type="button"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#x"></use></svg></button>
+    </div>
+    <form class="form" data-feedback="create-error" id="create-form" method="post" >
+     <div class="field">
+      <label for="group-name">Group name</label>
+      <input id="group-name" maxlength="100" name="name" placeholder="e.g. Apartment 24" required/>
+     </div>
+     <p class="field-error" id="create-error" role="alert"></p>
+     <div class="form-footer">
+      <button class="btn secondary" data-close type="button">Cancel</button>
+      <button class="btn primary" type="submit">Create group</button>
+     </div>
+    </form>
+   </div>
+  </dialog>
+  <dialog aria-labelledby="join-dialog-title" id="join-dialog">
+   <div class="dialog-body">
+    <div class="dialog-head">
+     <div><h2 id="join-dialog-title">Join a group</h2><p>Enter the 16-character code from a group member.</p></div>
+     <button aria-label="Close dialog" class="icon-btn close-btn" data-close type="button"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#x"></use></svg></button>
+    </div>
+    <form class="form" data-feedback="join-error" id="join-form" method="post" >
+     <div class="field">
+      <label for="invite-code">Invite code</label>
+      <input aria-describedby="join-hint" autocapitalize="characters" autocomplete="off" id="invite-code" maxlength="16" minlength="16" name="code" placeholder="e.g. 9F2A1C0B8E3D6F10" required/>
+      <small id="join-hint">Ask a group member for the code.</small>
+     </div>
+     <p class="field-error" id="join-error" role="alert"></p>
+     <div class="form-footer">
+      <button class="btn secondary" data-close type="button">Cancel</button>
+      <button class="btn primary" type="submit">Join group</button>
+     </div>
+    </form>
+   </div>
+  </dialog>
+  <footer class="footer">Shared Expense Tracker</footer>
+  <div aria-live="polite" class="toast" hidden id="toast" role="status"></div>
+ </body>
+</html>
