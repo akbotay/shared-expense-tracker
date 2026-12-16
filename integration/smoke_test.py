@@ -42,6 +42,7 @@ def register(page, name):
     page.locator("#password").fill(PASSWORD)
     page.locator("#confirm-password").fill(PASSWORD)
     page.get_by_role("button", name="Create account").click()
+    page.get_by_role("button", name="I saved it").click()
     expect(page.locator(".nav-right [data-user-name]")).to_have_text(name)
     expect(page.locator('#group-state [data-state="empty"]')).to_be_visible()
 

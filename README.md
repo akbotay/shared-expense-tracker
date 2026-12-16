@@ -1,14 +1,36 @@
 # Shared Expense Tracker
 
-CSS 225 Web Programming Fundamentals · тема №15 · команда из 4 студентов.
+CSS 225 Web Programming Fundamentals · Topic 15
 
-Сайт для учёта совместных расходов. Пользователь создаёт группу или вступает по коду, записывает покупки, выбирает плательщика и участников; система распределяет сумму поровну, сохраняет доли, рассчитывает баланс. Валюта — KZT. Интерфейс английский, зелёно-белый. Платежей через сайт нет.
+A web application for shared expenses. A user creates a group or joins one with an invite code, records purchases, and selects the payer and participants. The system splits each amount equally, saves the shares and calculates balances. The currency is KZT. No payments are made through the site.
 
-## 1. Подготовка
+## 1. Quick start with Docker Compose
 
-Нужны Python 3.11+ (рекомендуется 3.12), PostgreSQL 14+ и браузер. Убедитесь, что PostgreSQL запущен. Node.js, React и отдельный frontend-сервер не требуются.
+Requires Docker Desktop. From the project root:
 
-Распакуйте архив и откройте папку проекта в VS Code. В pgAdmin подключитесь к локальному серверу PostgreSQL, откройте Query Tool для базы `postgres` и выполните следующие команды **по одной**:
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8000. Swagger is at http://localhost:8000/docs. Migrations run automatically and no `.env` file is needed.
+
+In a second terminal:
+
+```bash
+docker compose exec app python -m app.seed
+docker compose run --rm --build tests
+docker compose down
+```
+
+The first command adds the demo users `alice@example.com`, `bob@example.com` and `carol@example.com` (password `demo-pass-123`) with one group and three expenses. The second runs the tests. The third stops the containers; `docker compose down -v` also deletes all data.
+
+To change the defaults, copy the root `.env.example` to `.env`. Use only letters and digits in the database password. The default password is for local use and the database port is not published.
+
+## 2. Manual setup without Docker
+
+Requires Python 3.11+ (3.12 recommended), PostgreSQL 14+ and a browser.
+
+Create two databases, one statement at a time:
 
 ```sql
 CREATE DATABASE expenses;
@@ -18,11 +40,7 @@ CREATE DATABASE expenses;
 CREATE DATABASE expenses_test;
 ```
 
-Это новая схема. Не используйте старую базу chores с её миграциями. Имена баз можно изменить, но тестовая должна оканчиваться на `_test` и быть отдельной.
-
-## 2. Установка (Windows PowerShell)
-
-В терминале VS Code из корня проекта:
+Windows PowerShell, from the project root:
 
 ```powershell
 cd backend
@@ -32,91 +50,81 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Откройте созданный файл `backend/.env` и заполните значения:
+In `backend/.env`, set your PostgreSQL password in both database URLs and use the generated string as `JWT_SECRET`. Encode special characters in the password for the URL (for example `@` becomes `%40`). Never commit `.env`.
 
-```dotenv
-DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/expenses
-TEST_DATABASE_URL=postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/expenses_test
-JWT_SECRET=YOUR_GENERATED_SECRET
-```
+On macOS or Linux use `python3 -m venv .venv`, `source .venv/bin/activate`, `pip install -r requirements.txt` and `cp .env.example .env`, then `python` in place of `.\.venv\Scripts\python.exe`.
 
-Замените YOUR_PASSWORD на пароль именно вашего PostgreSQL и YOUR_GENERATED_SECRET на результат последней команды. Если у вас другой пользователь PostgreSQL или порт, исправьте URL. Спецсимволы пароля в URL кодируются (например, @ → %40). Реальный .env не загружайте в GitHub.
-
-В macOS/Linux из папки backend можно выполнить `python3 -m venv .venv`, `source .venv/bin/activate`, `pip install -r requirements.txt`, `cp .env.example .env` и `python -c "import secrets; print(secrets.token_hex(32))"`. Далее используйте `python` вместо `.\.venv\Scripts\python.exe`.
-
-## 3. Миграция и запуск
-
-В той же папке backend и с заполненным .env:
+Apply migrations and start the server from `backend`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-Откройте **http://127.0.0.1:8000/**. Если нет сессии, сайт отправит на Login. Нажмите Create one, зарегистрируйтесь, создайте группу. Swagger: **http://127.0.0.1:8000/docs**.
+Open http://127.0.0.1:8000/. FastAPI serves both the API and the static pages, so do not open the HTML files directly. Stop the server with Ctrl+C.
 
-FastAPI обслуживает API и статические HTML/CSS/JS с одного адреса. Не запускайте HTML двойным кликом. Остановка: Ctrl+C. Для следующего запуска повторная установка зависимостей и создание БД не нужны: выполните команду uvicorn из backend. Новые миграции применяются через alembic upgrade head.
+## 3. Account recovery
 
-## 4. Сценарий демонстрации
+- After registration the user receives a one-time recovery code. Only its Argon2 hash is stored.
+- **Forgot password?** on the login page accepts email, recovery code and a new password, then issues a new code.
+- The **Account** page changes the password or creates a new code (current password required). Existing accounts create their first code there.
+- A password change or reset invalidates all earlier tokens.
+- Five failed attempts block further tries for 15 minutes. The counter is kept in memory, so it resets on restart.
+- A user who loses both the password and the code cannot recover the account.
 
-1. Зарегистрируйте Alice и создайте группу Apartment 24. Скопируйте код.
-2. Выйдите или откройте второе окно инкогнито. Зарегистрируйте Bob, вступите по коду. Проверьте вкладку Members и метку You.
-3. Под Alice добавьте Groceries, 101 ₸, оплатил Alice, два участника. Балансы: +50,5 ₸ и −50,5 ₸. Измените сумму, проверьте изменение баланса. Под Bob чужой расход нельзя менять.
-4. Добавьте третьего пользователя после создания расхода. Его баланс равен 0; сохранённые доли не меняются. Удалите расход от имени создателя. Проверьте пустое состояние и обновление баланса.
-5. Создайте ещё один расход, обновите страницу, остановите и снова запустите backend. Данные остаются в PostgreSQL.
+## 4. Demonstration scenario
 
-## 5. Тесты
+1. Register Alice and create the group Apartment 24. Copy the invite code.
+2. Open a private window, register Bob and join with the code. Check the Members tab and the You label.
+3. As Alice, add Groceries for 101 ₸, paid by Alice, two participants. Balances are +50.5 ₸ and −50.5 ₸. Change the amount and check the balances. Bob cannot edit this expense.
+4. Add a third user after the expense exists. Their balance is 0 and saved shares do not change. Delete the expense as its creator and check the empty state.
+5. Create another expense, reload the page and restart the backend. The data remains in PostgreSQL.
+6. Log out, choose Forgot password? and set a new password with the recovery code.
 
-С заполненным TEST_DATABASE_URL откройте отдельный терминал в backend:
+## 5. Tests
+
+With `TEST_DATABASE_URL` set, from `backend`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
-```
-
-Тесты применяют Alembic к отдельной базе expenses_test; каждый тест откатывает свою транзакцию. Подмена на SQLite отсутствует. Проверка согласованности миграций с моделями:
-
-```powershell
 .\.venv\Scripts\python.exe -m alembic check
 ```
 
-Дополнительные интеграционные сценарии находятся в integration. Для них создайте третью пустую базу `expenses_browser_test`, затем временно задайте DATABASE_URL для неё в отдельном терминале (не меняя рабочую базу). Из backend:
+Tests apply Alembic to the separate `expenses_test` database and roll back each test transaction. SQLite is not used. The second command checks that models and migrations match.
+
+Integration scripts are in `integration`. Create a third empty database `expenses_browser_test` and point `DATABASE_URL` to it in a separate terminal:
 
 ```powershell
-$env:DATABASE_URL = "postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/expenses_browser_test"
+$env:DATABASE_URL = "postgresql+psycopg://postgres:postgres@localhost:5432/expenses_browser_test"
 .\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe ..\integration\http_check.py
-```
-
-HTTP-проверка запускает отдельный сервер на 8766, проверяет реальный API и статические файлы, перезапускает сервер и проверяет сохранение записей. Для браузерной проверки дополнительно установите Playwright:
-
-```powershell
 .\.venv\Scripts\python.exe -m pip install playwright
 .\.venv\Scripts\python.exe -m playwright install chromium
 .\.venv\Scripts\python.exe ..\integration\smoke_test.py
 ```
 
-Сценарий запускает сервер на 8765. Используйте только отдельную тестовую БД: интеграционные сценарии оставляют собственные тестовые аккаунты и группы. После проверок закройте терминал с временным DATABASE_URL. Результаты и ручной чек-лист: docs/INTEGRATION_CHECKS.md.
+Replace `postgres:postgres` with your PostgreSQL user and password if they differ. The HTTP check uses port 8766 and the browser scenario uses port 8765. They leave test accounts behind, so use only a disposable database. See `docs/INTEGRATION_CHECKS.md` for results and the manual checklist.
 
-## 6. Архитектура
+## 6. Architecture
 
-- frontend/ — 4 страницы: login, register, index, group; CSS; Vanilla JavaScript. API-запросы через Fetch API и async/await. В браузере хранится только токен.
-- backend/app/routers/ — HTTP-эндпоинты; schemas/ — Pydantic v2; models/ — SQLAlchemy 2.x; services/ — правила и вычисления.
-- backend/alembic/ — миграция пяти таблиц; backend/docs/ERD.md — диаграмма; backend/tests/ — автоматические тесты.
-- docs/API_CONTRACT.md — контракт API. integration/ — проверки HTTP и браузера.
+- `frontend/`: login, register, reset password, groups, group and account pages; CSS; vanilla JavaScript with Fetch API and async/await. Only the token is stored in the browser.
+- `backend/app/routers/`: HTTP endpoints. `schemas/`: Pydantic v2. `models/`: SQLAlchemy 2.x. `services/`: rules and calculations.
+- `backend/alembic/`: migrations for five tables. `backend/docs/ERD.md`: ER diagram. `backend/tests/`: automated tests.
+- `docs/API_CONTRACT.md`: API contract.
 
-Баланс = оплаченная сумма минус сумма сохранённых долей. Расход вводится целыми тенге с шагом 1. Все суммы хранятся целыми тиынами. Если 100 ₸ делится на троих, доли равны 33,34; 33,33; 33,33 ₸. Остаток распределяется по возрастанию ID участников. Сумма долей всегда равна расходу. Присоединение нового участника не меняет старые доли, явное редактирование расхода пересчитывает только его доли.
+A balance is the amount paid minus the sum of saved shares. Expenses are entered in whole tenge and stored as integer tiyn. When 100 ₸ is split three ways, the shares are 33.34, 33.33 and 33.33 ₸. The remainder is assigned by ascending user ID, so the shares always add up to the expense. A new member does not change old shares. Editing an expense recalculates only its own shares.
 
-Любой член группы добавляет расход и может выбрать любого плательщика из группы. Редактировать или удалять расход может только его создатель; менеджер не получает прав на чужие записи. Сервер проверяет JWT, членство и авторство. Уникальный код группы, UNIQUE членства, внешние ключи и транзакции с блокировкой группы защищают согласованность. Пароли хешируются Argon2id; JWT HS256 действует 60 минут. Logout удаляет токен на клиенте. Это локальный учебный проект; для публичного развёртывания дополнительно нужны HTTPS, управление секретами, ограничения частоты запросов и прочее усиление безопасности.
+Any group member can add an expense and choose any member as payer. Only the creator can edit or delete it; a manager has no extra rights over other users’ records. The server checks the JWT, membership and authorship. Unique constraints, foreign keys and group row locks protect consistency. Passwords are hashed with Argon2id and JWT (HS256) lasts 60 minutes. A public deployment would also need HTTPS and secret management.
 
-## 7. Вклад участников и AI-use statement
+## 7. Contributions and AI-use statement
 
-| Роль по заданию | Исходные компоненты из архива и итоговая адаптация |
+| Role | Components from the original archive and final adaptation |
 |---|---|
-| Student 1 | Модель пользователя, подход к SQLAlchemy, Alembic, ограничениям, ERD и тестовой БД; адаптированы под пять таблиц расходов. |
-| Student 2 | По заданию — FastAPI, бизнес-правила, безопасность, тесты. В полученном ZIP реальный backend отсутствовал; эти части реализованы при итоговой интеграции. |
-| Student 3 | Исходные четыре страницы, общий HTML/CSS-дизайн, формы, адаптивность и UI-обработчики; переведены с задач уборки на расходы. |
-| Student 4 | Исходные Fetch API, auth.js, common.js, dashboard/room, состояния и интеграционные проверки; адаптированы под API расходов. |
+| Student 1 | User model, SQLAlchemy approach, Alembic, constraints, ERD and test database, adapted to five expense tables. |
+| Student 2 | Assigned FastAPI, business rules, security and tests. The received archive had no real backend, so these parts were written during final integration. |
+| Student 3 | Original four pages, shared design, forms, responsive layout and UI handlers, moved from chores to expenses. |
+| Student 4 | Original Fetch API, auth.js, common.js, page scripts, states and integration checks, adapted to the expense API. |
 
-В исходном архиве был проект Dormitory Shared Chores, а не готовый Shared Expense Tracker. Итоговая версия использует доступные компоненты команды, но предметную область и отсутствующий реальный backend пришлось реализовать заново с помощью ChatGPT. AI использовался для анализа, адаптации, дополнения кода, тестов и документации. Участникам необходимо самостоятельно проверить проект и уметь объяснить свои части. Таблица выше отражает назначенные роли и фактически доступные файлы, а не подтверждает авторство отсутствующих исходников.
+The original archive contained a Dormitory Shared Chores project, not a finished Shared Expense Tracker. The final version reuses the available team components, while the domain and the missing backend were built with ChatGPT. AI was used for analysis, adaptation, code, tests and documentation. Claude was used to add account recovery, Docker support, demo data, the presentation and the English documentation. Team members must review the project and be able to explain their parts. The table shows assigned roles and available files; it does not prove authorship of missing sources.
 
-Команда использует GitHub вместо GitLab. Архив не содержит истории .git, и новые commits/PR не созданы автоматически. Сохраните существующий репозиторий, создайте новую ветку, перенесите итоговые файлы, удалите устаревшие модули уборки после проверки diff, сделайте содержательный коммит и Pull Request. Не перезаписывайте новые изменения команды без проверки. При отсутствии разрешения преподавателя GitHub остаётся отклонением от буквального требования о GitLab.
+The team uses GitHub instead of GitLab. The archive has no `.git` history, so no commits or pull requests were created automatically. Without the teacher’s approval, GitHub remains a deviation from the GitLab requirement.

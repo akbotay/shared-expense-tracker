@@ -1,6 +1,6 @@
 (function () {
     const page = document.body.dataset.page;
-    const needsLogin = page === 'dashboard' || page === 'group';
+    const needsLogin = page === 'dashboard' || page === 'group' || page === 'account';
     const isAuthPage = page === 'login' || page === 'register';
     if (needsLogin && !Token.get()) {
         window.location.replace('login.html');
@@ -42,6 +42,19 @@
         showError(form, 'Your session has expired. Please sign in again.');
     }
 
+    async function showRecoveryCode(password) {
+        const dialog = document.getElementById('recovery-dialog');
+        let result;
+        try {
+            result = await API.newRecoveryCode(password);
+        } catch {
+            return;
+        }
+        document.getElementById('recovery-code').textContent = result.recovery_code;
+        dialog.showModal();
+        await new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }));
+    }
+
     form.addEventListener('submit', event => {
         event.preventDefault();
         if (!form.reportValidity()) return;
@@ -59,6 +72,7 @@
                 }
                 button.textContent = 'Signing in…';
                 await API.login(email, password);
+                if (page === 'register') await showRecoveryCode(password);
                 window.location.replace('index.html');
             } catch (error) {
                 if (page === 'register' && error.status === 0) {

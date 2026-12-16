@@ -981,3 +981,30 @@ input[type="hidden"] {
 .share-details p { overflow-wrap: anywhere; }
 .balance-row .pill { margin-left: 6px; }
 .participants { max-height: 200px; overflow-y: auto; }
+
+.recovery-code {
+    display:block;
+    padding:14px;
+    background:var(--soft);
+    border-radius:var(--radius);
+    font-size:1.05rem;
+    text-align:center;
+    overflow-wrap:anywhere;
+    user-select:all;
+}
+
+.forgot-link {
+    margin:0;
+    text-align:right;
+    font-size:.9rem;
+}
+
+.account-panel {
+    max-width:520px;
+    margin-bottom:20px;
+    padding:24px;
+}
+
+.nav-right .nav-link.account-link {
+    display:inline;
+}

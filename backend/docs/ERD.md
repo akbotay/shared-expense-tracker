@@ -14,6 +14,8 @@ erDiagram
         string name
         string email UK
         string password_hash
+        string recovery_code_hash
+        int token_version
         datetime created_at
     }
     GROUPS {

@@ -82,6 +82,12 @@
             Token.set(data.access_token);
         },
         me: () => request('GET', '/users/me'),
+        resetPassword: (email, recoveryCode, newPassword) => request('POST', '/auth/reset-password', { email, recovery_code: recoveryCode, new_password: newPassword }, { auth: false }),
+        newRecoveryCode: password => request('POST', '/users/me/recovery-code', { password }),
+        changePassword: async (currentPassword, newPassword) => {
+            const data = await request('PUT', '/users/me/password', { current_password: currentPassword, new_password: newPassword });
+            Token.set(data.access_token);
+        },
         listGroups: () => request('GET', '/groups'),
         createGroup: name => request('POST', '/groups', { name }),
         joinGroup: joinCode => request('POST', '/groups/join', { join_code: joinCode }),

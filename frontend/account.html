@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="#16866a" name="theme-color"/>
+  <title>Account | Shared Expense Tracker</title>
+  <link href="assets/logo.svg" rel="icon" type="image/svg+xml"/>
+  <link href="css/style.css" rel="stylesheet"/>
+  <link href="css/responsive.css" rel="stylesheet"/>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/common.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/account.js"></script>
+ </head>
+ <body data-page="account">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+   <nav aria-label="Main navigation" class="nav">
+    <a class="brand" href="index.html"><img alt="" src="assets/logo.svg"/>Shared Expense Tracker</a>
+    <div class="nav-right">
+     <a class="nav-link" href="index.html">My groups</a>
+     <a class="nav-link account-link" href="account.html">Account</a>
+     <span aria-hidden="true" class="avatar" data-user-initial></span>
+     <span class="user-name small" data-user-name></span>
+     <a class="btn ghost" href="login.html" id="logout">
+      <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#logout"></use></svg>
+      <span>Log out</span>
+     </a>
+    </div>
+   </nav>
+  </header>
+  <main class="container" id="main">
+   <header class="heading">
+    <div>
+     <span class="eyebrow">Security</span>
+     <h1>Account</h1>
+     <p>Change your password or create a new recovery code.</p>
+    </div>
+   </header>
+   <section aria-labelledby="password-title" class="panel account-panel">
+    <h2 id="password-title">Change password</h2>
+    <form class="form" id="password-form" method="post">
+      <div class="field">
+       <label for="current-password">Current password</label>
+       <div class="password-wrap">
+        <input id="current-password" name="current_password" type="password" maxlength="128" required autocomplete="current-password"/>
+        <button aria-label="Show password" aria-pressed="false" class="icon-btn" data-password="current-password" type="button"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#eye"></use></svg></button>
+       </div>
+      </div>
+      <div class="field">
+       <label for="password">New password</label>
+       <div class="password-wrap">
+        <input id="password" name="new_password" type="password" maxlength="128" required autocomplete="new-password" minlength="8"/>
+        <button aria-label="Show password" aria-pressed="false" class="icon-btn" data-password="password" type="button"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#eye"></use></svg></button>
+       </div>
+      </div>
+      <div class="field">
+       <label for="confirm-password">Confirm new password</label>
+       <div class="password-wrap">
+        <input id="confirm-password" name="confirm_password" type="password" maxlength="128" required autocomplete="new-password" minlength="8"/>
+        <button aria-label="Show password" aria-pressed="false" class="icon-btn" data-password="confirm-password" type="button"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#eye"></use></svg></button>
+       </div>
+      </div>
+     <p class="field-error" id="password-error" role="alert"></p>
+     <button class="btn primary" type="submit">Change password</button>
+    </form>
+   </section>
+   <section aria-labelledby="code-title" class="panel account-panel">
+    <h2 id="code-title">Recovery code</h2>
+    <form class="form" id="code-form" method="post">
+     <p class="small muted">A new code replaces the previous one.</p>
+      <div class="field">
+       <label for="code-password">Current password</label>
+       <div class="password-wrap">
+        <input id="code-password" name="password" type="password" maxlength="128" required autocomplete="current-password"/>
+        <button aria-label="Show password" aria-pressed="false" class="icon-btn" data-password="code-password" type="button"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#eye"></use></svg></button>
+       </div>
+      </div>
+     <p class="field-error" id="code-error" role="alert"></p>
+     <button class="btn secondary" type="submit">Create new code</button>
+     <p aria-live="polite" hidden id="code-result"><code class="recovery-code" id="recovery-code"></code></p>
+    </form>
+   </section>
+  </main>
+  <footer class="footer">Shared Expense Tracker</footer>
+  <div aria-live="polite" class="toast" hidden id="toast" role="status"></div>
+ </body>
+</html>

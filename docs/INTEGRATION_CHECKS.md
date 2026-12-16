@@ -1,27 +1,30 @@
-# Проверка перед сдачей
+# Checks before submission
 
-## Фактически выполнено
+## Completed
 
-- Alembic upgrade head и alembic check на PostgreSQL: успешно, модели и миграция совпадают.
-- Автоматические тесты против отдельной PostgreSQL базы: 18 тестов прошли успешно.
-- HTTP-интеграция без mock: успешно, включая отдачу HTML/CSS/JS, API, одновременные запросы вступления (200 + 409), сохранение после перезапуска backend и удаление.
-- Браузерный сценарий подготовлен, но в среде проверки не запущен: исполняемый файл Chromium отсутствовал. Проверку визуального интерфейса и полного браузерного CRUD необходимо выполнить на компьютере команды.
+- Alembic upgrade head and alembic check on PostgreSQL: passed.
+- Automated tests on a separate PostgreSQL database: 24 passed.
+- HTTP integration without mocks: passed, including static files, API, concurrent join requests (200 and 409), data after a backend restart and deletion.
+- Browser scenario with Chromium: passed, including group create and join, expense CRUD, balances, mobile size and logout.
+- Account recovery in the browser: passed at desktop and mobile widths.
 
-## Ручная проверка
+## Manual checklist
 
-| Проверка | Ожидаемый результат |
+| Check | Expected result |
 |---|---|
-| Login/register | Корректные формы работают, неверный пароль и повторный email отклоняются |
-| Защищённый API | Без JWT или с неверным JWT — 401 |
-| Создание/вступление | Код уникален; неверный код — ошибка, повторное вступление — 409 |
-| Expense CRUD | Добавление, просмотр, изменение, удаление, обновление балансов |
-| Выбор участников | Нужен минимум один; только реальные участники группы, плательщик из группы |
-| Чужой расход | Не показываются кнопки изменения; прямой запрос на изменение отклоняется |
-| Исторические доли | Новый член не меняет старые доли; его баланс 0 |
-| Перезапуск | Созданная запись остаётся после reload и нового запуска FastAPI |
-| Округление | 100 ₸ на троих = 33,34 + 33,33 + 33,33; сумма балансов 0 |
-| Ошибка сети | Остановить backend, открыть dashboard, увидеть ошибку и Try again; запустить и повторить |
-| Состояния | Индикатор загрузки, пустой список, ошибки в формах, уведомление об успехе |
-| Mobile | Проверить ширину 390 px и отсутствие горизонтальной прокрутки; клавиатурные вкладки, Escape для диалога |
-| Безопасность | В Git нет .env, токенов, настоящих паролей; имена и описания отображаются как текст |
-| GitHub | Ветка и Pull Request, review и вклад студентов; согласовать с преподавателем замену GitLab |
+| Docker | `docker compose up --build` starts the app; the tests service passes |
+| Login and registration | Valid forms work; wrong password and duplicate email are rejected |
+| Recovery | The code resets the password once; a wrong code is rejected |
+| Protected API | 401 without a valid JWT |
+| Create and join | Invalid code shows an error; joining twice gives 409 |
+| Expense CRUD | Add, view, edit, delete, balances update |
+| Participants | At least one; payer and participants are group members |
+| Another user’s expense | No edit buttons; a direct request is rejected |
+| Old shares | A new member does not change them and has balance 0 |
+| Restart | Records remain after reload and server restart |
+| Rounding | 100 ₸ for three is 33.34 + 33.33 + 33.33 |
+| Network error | Stop the backend, see the error and Try again |
+| States | Loading, empty list, form errors, success message |
+| Mobile | No horizontal scrolling at 390 px; keyboard tabs and Escape in dialogs |
+| Security | No .env, tokens or real passwords in Git; names are shown as text |
+| Repository | Branches, merge or pull requests and reviews by all students |

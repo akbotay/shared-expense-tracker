@@ -22,3 +22,13 @@ Group summary: id, name, join_code, role, member_count, expense_count, total_tiy
 Expense: id, group_id, description, amount (integer KZT), amount_tiyn, payer_id, payer_name, created_by_id, created_at, shares (user_id, name, amount_tiyn), can_edit, can_delete. The last two fields are UI hints, not authorization.
 
 Errors: 401 missing/invalid token, 403 modification by a non-creator, 404 unknown code or resource not visible to caller, 409 duplicate email/membership, 422 malformed or invalid input. Internal errors are not shown as stack traces in the frontend.
+
+## Account recovery
+
+| Method | Path | Request | Result |
+|---|---|---|---|
+| POST | /auth/reset-password | email, recovery_code, new_password | 200 new recovery_code |
+| POST | /users/me/recovery-code | password | 200 recovery_code |
+| PUT | /users/me/password | current_password, new_password | 200 access_token, token_type |
+
+400 wrong recovery code or current password, 429 too many failed attempts (also applies to /auth/login).

@@ -27,3 +27,22 @@ class UserOut(BaseModel):
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class PasswordConfirm(BaseModel):
+    password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+
+
+class PasswordChange(BaseModel):
+    current_password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+    new_password: Password
+
+
+class PasswordReset(BaseModel):
+    email: EmailStr
+    recovery_code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
+    new_password: Password
+
+
+class RecoveryCodeOut(BaseModel):
+    recovery_code: str
